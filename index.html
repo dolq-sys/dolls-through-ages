@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Homework – Dolls through the ages</title>
+<style>
+:root{
+  --g:#58CC02;--gd:#46A302;--b:#1CB0F6;--bd:#1899D6;--y:#FFC800;--o:#FF9600;--r:#FF4B4B;--p:#CE82FF;
+  --ink:#2B2D42;--mut:#6B7280;--line:#E5E7EB;--bg:#F7F8FA;--card:#fff;--ev:#FFE08A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:20px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:24px;padding:10px 24px}
+header h1{font-size:20px;margin:0;font-weight:700;white-space:nowrap}
+.stages{display:flex;gap:8px;margin-left:auto}
+.stg{padding:6px 16px;border-radius:999px;background:#F1F2F4;color:var(--mut);font-size:16px;font-weight:600}
+.stg.on{background:var(--b);color:#fff}
+.stg.done{background:#E3F6D5;color:var(--gd)}
+#main{min-height:calc(100vh - 57px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border-radius:24px;box-shadow:0 4px 0 #E3E5E8,0 10px 30px rgba(0,0,0,.05);padding:32px 40px;width:min(1100px,100%)}
+h2{font-size:34px;margin:0 0 6px}
+h3{font-size:26px;margin:0 0 10px}
+.instr{font-size:20px;color:var(--mut);margin:0 0 18px}
+.count{font-size:16px;font-weight:700;color:var(--bd);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.btn{border:0;border-radius:16px;padding:12px 28px;font-weight:700;font-size:20px;background:var(--b);color:#fff;box-shadow:0 4px 0 var(--bd);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bd)}
+.btn.green{background:var(--g);box-shadow:0 4px 0 var(--gd)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 #D9DCE1;border:2px solid #D9DCE1}
+.btn:disabled{background:#E5E7EB;color:#9CA3AF;box-shadow:0 4px 0 #D1D5DB;cursor:not-allowed}
+.nav{display:flex;justify-content:space-between;align-items:center;width:min(1100px,100%);margin-top:22px;gap:16px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:12px;height:12px;border-radius:50%;background:#D9DCE1}
+.dot.ok{background:var(--g)}.dot.cur{background:var(--b);transform:scale(1.3)}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.12)}}
+
+/* start */
+.start{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+.start label{display:block;font-weight:700;margin:14px 0 6px}
+.start input{width:100%;font:inherit;padding:12px 16px;border:2px solid var(--line);border-radius:14px}
+.start input:focus{outline:none;border-color:var(--b)}
+.flow{list-style:none;padding:0;margin:18px 0 0}
+.flow li{display:flex;gap:14px;align-items:center;margin:10px 0;font-size:19px}
+.flow b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--b);color:#fff;align-items:center;justify-content:center;flex:none}
+
+/* words */
+.wgrid{display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:center}
+.fig svg{width:100%;height:auto;display:block}
+.word{font-size:48px;margin:0}
+.word small{font-size:22px;color:var(--mut);font-weight:600}
+.ex{padding-left:26px;margin:10px 0 16px;font-size:22px}
+.ex li{margin:8px 0}
+.ex b{color:var(--bd)}
+.ask{font-weight:700;margin:6px 0 10px}
+.mopts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mopt{border:2px solid var(--line);border-radius:16px;background:#fff;padding:16px;font-size:22px;font-weight:600;box-shadow:0 4px 0 var(--line)}
+.mopt:hover{border-color:var(--b)}
+.mopt.right{background:#E3F6D5;border-color:var(--g);color:var(--gd);box-shadow:0 4px 0 var(--g)}
+.mopt.wrong{background:#FFECEC;border-color:var(--r);color:#B42318;opacity:.6}
+
+/* stress */
+.sylls{display:flex;gap:10px;justify-content:center;margin:30px 0 14px;flex-wrap:wrap}
+.syl{font-size:46px;font-weight:700;border:2px dashed #C9CED6;border-radius:16px;background:#fff;padding:6px 18px;color:var(--ink);transition:transform .25s}
+.syl:hover{border-color:var(--b)}
+.syl.big{transform:scale(1.35);background:var(--y);border:2px solid var(--o);margin:0 18px}
+.syl.no{background:#FFECEC;border-color:var(--r)}
+.after{text-align:center;min-height:120px}
+.ipa{font-size:34px;color:var(--bd);font-family:"Lucida Sans Unicode","DejaVu Sans",sans-serif;margin:8px 0}
+.spk{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--b);color:#fff;border-radius:999px;padding:10px 22px;font-weight:700;box-shadow:0 4px 0 var(--bd)}
+.spk svg{width:26px;height:26px}
+.say{font-size:22px;font-weight:700;color:var(--gd);margin-top:12px}
+
+/* flip */
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.flip{perspective:800px;height:170px;border:0;background:none;padding:0}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .bk{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;box-shadow:0 4px 0 #E3E5E8;border:2px solid var(--line)}
+.flip .f{background:#fff}
+.flip .f svg{width:96px;height:96px}
+.flip .f span{font-weight:700;font-size:21px}
+.flip .bk{background:#E8F7FF;transform:rotateY(180deg);font-size:21px;font-weight:700;color:var(--bd);text-align:center}
+
+/* reading */
+.reading{width:100%;align-self:stretch;flex:1;display:flex;flex-direction:column;min-height:0}
+.tools{display:flex;gap:12px;align-items:center;padding:0 0 12px}
+.tool{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 16px;font-size:17px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.tool svg{width:20px;height:20px}
+.tool.on{background:#FFF4C2;border-color:var(--y)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;height:calc(100vh - 57px - 48px - 70px)}
+.pane{background:#fff;border-radius:20px;border:1px solid var(--line);overflow:auto;padding:24px 30px}
+.hlmode .hl-zone{cursor:text}
+.hlmode .hl-zone ::selection{background:#FFE36E}
+.ptitle{text-align:center;font-size:30px;margin:0 0 16px}
+.para{position:relative;margin:0 0 18px;padding-left:34px;font-size:19px;line-height:1.65}
+.para::after{content:"";display:block;clear:both}
+.pn{position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:#EEF0F3;color:var(--mut);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pfig{float:right;width:110px;margin:2px 0 6px 14px}
+.pfig svg{width:100%;height:auto;display:block;border-radius:14px}
+mark.hl{background:#FFE36E;color:inherit;border-radius:3px;padding:0 1px}
+.ev.ev-on{background:#FFC76B;box-shadow:0 0 0 3px #FFC76B;border-radius:4px;transition:background .3s}
+.ev-tag{display:inline-block;background:var(--o);color:#fff;font-size:13px;font-weight:700;border-radius:8px;padding:0 7px;margin-right:4px;vertical-align:2px}
+.qh{font-size:21px;margin:0 0 4px}
+.qi{color:var(--mut);margin:0 0 12px;font-size:18px}
+.notes{border:2px solid var(--line);border-radius:16px;padding:14px 20px;margin-bottom:26px}
+.notes .nt{text-align:center;font-family:Georgia,serif;font-size:26px;margin:0 0 6px}
+.notes .nh{font-weight:700;margin:12px 0 2px}
+.notes ul{margin:0;padding-left:26px;list-style:none}
+.notes li{margin:6px 0;font-size:19px}
+.notes li::before{content:"–";margin-left:-18px;margin-right:8px;color:var(--mut)}
+.qn{display:inline-flex;min-width:28px;height:28px;border-radius:8px;background:var(--b);color:#fff;font-size:15px;align-items:center;justify-content:center;margin-right:4px}
+.gap{font:inherit;font-size:19px;width:170px;padding:3px 10px;border:2px solid #C9CED6;border-radius:10px}
+.gap:focus{outline:none;border-color:var(--b)}
+.gap.ok{border-color:var(--g);background:#F0FBE8}.gap.no{border-color:var(--r);background:#FFF1F1}
+.tf{margin:0 0 18px}
+.tf p{margin:0 0 6px;font-size:19px}
+.tf .opts{display:flex;gap:10px;flex-wrap:wrap}
+.tf label{border:2px solid var(--line);border-radius:12px;padding:4px 16px;font-size:18px;cursor:pointer;user-select:none}
+.tf input{display:none}
+.tf input:checked+span{font-weight:700;color:var(--bd)}
+.tf label:has(input:checked){border-color:var(--b);background:#E8F7FF}
+.tf.ok label:has(input:checked){border-color:var(--g);background:#F0FBE8}
+.tf.no label:has(input:checked){border-color:var(--r);background:#FFF1F1}
+.mk{display:inline-flex;vertical-align:-5px;margin-left:6px}
+.mk svg{width:24px;height:24px}
+.mag{border:0;background:#FFF4E0;border-radius:8px;padding:2px 6px;margin-left:4px;vertical-align:-4px}
+.mag svg{width:20px;height:20px;display:block}
+.mag:hover{background:#FFE3B3}
+.checkbar{position:sticky;bottom:-24px;background:#fff;padding:14px 0 6px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px}
+.score{font-size:24px;font-weight:800;color:var(--gd)}
+.note{font-size:17px;color:var(--mut)}
+
+/* match */
+.mwrap{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;width:100%}
+.mwrap>svg{position:absolute;inset:0;width:100%;height:100%}
+.mgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;padding:8px}
+.tile{border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #D9DCE1;font-size:20px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:6px;transition:opacity .45s,transform .45s}
+.tile svg{height:88%;width:auto}
+.tile.sel{background:#E8F7FF;box-shadow:0 0 0 3px var(--b)}
+.tile.gone{opacity:0;transform:scale(.6);pointer-events:none}
+.tile.bad{background:#FFECEC}
+
+/* speaking */
+.spgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:28px}
+.qbox{min-height:150px;border-radius:20px;background:#E8F7FF;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;font-weight:700;padding:20px;color:var(--ink)}
+.qbox.spin{color:var(--bd);filter:blur(.5px)}
+.vcards{display:flex;gap:16px;justify-content:center;margin:6px 0 14px}
+.vc{width:170px;height:150px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+.vc svg{width:80px;height:80px}
+.timer{font-size:56px;font-weight:800;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--r)}
+.center{text-align:center}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* language practice */
+.bank{display:flex;gap:10px;flex-wrap:wrap;border:2px dashed #C9CED6;border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.bank span{background:#F1F2F4;border-radius:10px;padding:3px 14px;font-weight:700}
+.lp{list-style:none;padding:0;margin:0}
+.lp li{margin:12px 0;font-size:22px;display:flex;gap:12px;align-items:baseline}
+.lp .n{font-weight:800;color:var(--bd);min-width:28px}
+.lp .gap{width:190px;font-size:21px}
+.mcq{margin:0 0 20px}
+.mcq p{margin:0 0 8px;font-size:22px}
+.mcq .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mcq .mopt{font-size:20px;padding:10px}
+.ord{margin-bottom:24px}
+.line{min-height:62px;border-bottom:3px solid #C9CED6;display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px;margin-bottom:10px}
+.line.ok{border-color:var(--g)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 14px;font-size:21px;font-weight:600;box-shadow:0 3px 0 var(--line)}
+.chip.p{min-width:40px;background:#FFF7D6;border-color:#F5D77A}
+.esent{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.ew{border:0;background:none;font-size:23px;padding:2px 5px;border-radius:8px;color:var(--ink)}
+.ew:hover{background:#F1F2F4}
+.ew.err{text-decoration:line-through;text-decoration-color:var(--r);text-decoration-thickness:3px;background:#FFECEC}
+.ew.no{background:#FFECEC}
+.fix{display:flex;gap:10px;align-items:center;font-size:20px}
+.okline{color:var(--gd);font-weight:700}
+
+/* warning */
+#warn{position:fixed;inset:0;background:rgba(20,24,40,.82);z-index:99;display:none;align-items:center;justify-content:center}
+#warn .card{max-width:640px;text-align:center}
+#warn p{font-size:26px;font-weight:700;margin:0 0 22px}
+.res-table{width:100%;border-collapse:collapse;margin:12px 0}
+.res-table td{padding:6px 10px;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dolls through the ages</h1>
+  <div class="stages" id="stages"></div>
+</header>
+<div id="main"></div>
+<div id="warn"><div class="card"><p>Thầy Độ yêu cầu con làm bài full screen, không thoát/chuyển tab</p><button class="btn" id="backfs">Back to full screen</button></div></div>
+
+<script>
+/* ===== CONFIG: paste the Apps Script web-app URL here ===== */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2ezGWLMDG21Boxj5ku2q283yyqCIrf-qn4GLSzqgzGYQNgUHN4ykJwsaDYYPPOR7W/exec';
+const TEST_ID = 'Reading – Dolls through the ages';
+
+/* ===================== SVG ILLUSTRATIONS ===================== */
+const SK='#FFD3B0', DK='#4B4B4B';
+const S_=(inner,bg)=>`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${bg?`<rect width="120" height="120" rx="24" fill="${bg}"/>`:''}${inner}</svg>`;
+function doll(cx,cy,s,dress,hair,o={}){
+  const eyes=o.button?`<circle cx="-5" cy="-11" r="3" fill="${DK}"/><circle cx="5" cy="-11" r="3" fill="${DK}"/><circle cx="-5" cy="-11" r="1" fill="#fff"/><circle cx="5" cy="-11" r="1" fill="#fff"/>`
+    :`<circle cx="-5" cy="-11" r="2.2" fill="${DK}"/><circle cx="5" cy="-11" r="2.2" fill="${DK}"/>`;
+  const longHair=o.long?`<path d="M-16 -14 Q-20 10 -12 14 L-10 -6Z M16 -14 Q20 10 12 14 L10 -6Z" fill="${hair}"/>`:'';
+  const bonnet=o.bonnet?`<path d="M-19 -8 Q-21 -34 0 -33 Q21 -34 19 -8 Q14 -24 0 -24 Q-14 -24 -19 -8Z" fill="${o.bonnet}"/><path d="M-6 3 L-12 12 M6 3 L12 12" stroke="${o.bonnet}" stroke-width="3" stroke-linecap="round"/>`:'';
+  const patch=o.patch?`<rect x="-9" y="16" width="9" height="9" rx="2" fill="${o.patch}"/><rect x="3" y="26" width="8" height="8" rx="2" fill="#FFC800"/>`:'';
+  return `<g transform="translate(${cx},${cy}) scale(${s})">
+  ${longHair}
+  <rect x="-24" y="4" width="10" height="24" rx="5" transform="rotate(20 -19 6)" fill="${o.skinArm||SK}"/>
+  <rect x="14" y="4" width="10" height="24" rx="5" transform="rotate(-20 19 6)" fill="${o.skinArm||SK}"/>
+  <rect x="-11" y="34" width="8" height="14" rx="4" fill="${SK}"/><rect x="3" y="34" width="8" height="14" rx="4" fill="${SK}"/>
+  <path d="M-8 2 H8 L20 38 Q0 44 -20 38Z" fill="${dress}"/>${patch}
+  <circle cx="0" cy="-12" r="15" fill="${SK}"/>
+  <path d="M-15 -11 Q-16 -30 0 -29 Q16 -30 15 -11 Q9 -22 0 -21 Q-9 -22 -15 -11Z" fill="${hair}"/>
+  ${bonnet}${eyes}
+  <circle cx="-9" cy="-5" r="2.6" fill="#FF9AA2" opacity=".75"/><circle cx="9" cy="-5" r="2.6" fill="#FF9AA2" opacity=".75"/>
+  <path d="M-3.5 -4 Q0 -1 3.5 -4" stroke="${DK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+function star(cx,cy,R,r,fill){let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${fill}" stroke="${fill}" stroke-width="3" stroke-linejoin="round"/>`}
+function gear(cx,cy,r,n,fill){let p=[];for(let i=0;i<n*4;i++){const a=Math.PI*2*i/(n*4);const rr=(i%4<2)?r+7:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${fill}" stroke="${fill}" stroke-width="3" stroke-linejoin="round"/><circle cx="${cx}" cy="${cy}" r="${r*.38}" fill="#fff"/>`}
+const ICON={
+ depict:()=>S_(`<path d="M42 104 L56 34 M78 104 L64 34" stroke="#A5673F" stroke-width="6" stroke-linecap="round"/>
+   <rect x="26" y="22" width="68" height="52" rx="7" fill="#fff"/><circle cx="78" cy="36" r="7" fill="#FFC800"/>
+   <path d="M30 70 Q46 46 62 60 Q76 48 90 70Z" fill="#58CC02"/>${doll(46,52,.42,'#FF4B4B','#7A4A2A')}
+   <rect x="22" y="72" width="76" height="8" rx="4" fill="#7A4A2A"/>
+   <rect x="96" y="54" width="7" height="34" rx="3.5" transform="rotate(30 99 70)" fill="#FF9600"/><circle cx="104" cy="56" r="5" fill="#CE82FF"/>`,'#E8F7FF'),
+ primitive:()=>S_(`<ellipse cx="60" cy="104" rx="40" ry="7" fill="#E9C9A0"/>
+   <path d="M42 70 L22 56 M78 70 L98 56" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
+   <ellipse cx="60" cy="78" rx="21" ry="27" fill="#C17A4A"/><circle cx="60" cy="40" r="15" fill="#C17A4A"/>
+   <path d="M43 56 Q60 68 77 56 L77 63 Q60 75 43 63Z" fill="#EBD9BA"/>
+   <circle cx="54" cy="39" r="2.6" fill="#5A3A22"/><circle cx="66" cy="39" r="2.6" fill="#5A3A22"/>
+   <path d="M55 47 H65" stroke="#5A3A22" stroke-width="2.4" stroke-linecap="round"/>`,'#FFF3E0'),
+ cherish:()=>S_(`<path d="M60 90 C28 68 28 44 44 38 C54 34 60 44 60 48 C60 44 66 34 76 38 C92 44 92 68 60 90Z" fill="#FF4B4B"/>
+   <ellipse cx="50" cy="50" rx="6" ry="4" fill="#fff" opacity=".5"/>
+   <path d="M14 98 Q26 72 50 84 L60 100 Q38 108 14 106Z" fill="${SK}"/><path d="M106 98 Q94 72 70 84 L60 100 Q82 108 106 106Z" fill="#F5C29A"/>
+   ${star(22,30,7,3,'#FFC800')}${star(98,26,6,2.5,'#FFC800')}`,'#FFE8EE'),
+ possession:()=>S_(`<path d="M22 60 Q22 34 60 34 Q98 34 98 60Z" fill="#C88552"/><rect x="22" y="58" width="76" height="42" rx="8" fill="#A5673F"/>
+   <rect x="22" y="56" width="76" height="7" fill="#FFC800"/><rect x="36" y="34" width="7" height="66" fill="#FFC800" opacity=".85"/><rect x="77" y="34" width="7" height="66" fill="#FFC800" opacity=".85"/>
+   <rect x="53" y="60" width="14" height="16" rx="4" fill="#FFC800"/><circle cx="60" cy="67" r="2.5" fill="#7A4A2A"/>
+   <circle cx="16" cy="102" r="7" fill="#FFC800"/><circle cx="104" cy="104" r="6" fill="#FFC800"/>`,'#FFF7D6'),
+ lifelike:()=>S_(`<rect x="16" y="50" width="88" height="44" rx="10" fill="#1CB0F6"/>
+   <path d="M24 50 V36 M38 50 V36 M52 50 V36 M66 50 V36 M80 50 V36 M94 50 V36" stroke="#1899D6" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="44" cy="58" r="15" fill="${SK}"/><path d="M29 56 Q30 40 44 41 Q58 40 59 56 Q52 47 44 48 Q36 47 29 56Z" fill="#FF86D0"/>
+   <path d="M38 60 q3 2 6 0 M46 60 q3 2 6 0" stroke="${DK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+   <circle cx="36" cy="65" r="2.4" fill="#FF9AA2"/><circle cx="52" cy="65" r="2.4" fill="#FF9AA2"/>
+   <path d="M56 64 Q80 56 100 66 V86 H40 Q38 72 56 64Z" fill="#fff"/><path d="M84 26 q4 -6 8 0 q4 -6 8 0" stroke="#CE82FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <text x="92" y="42" font-size="12" font-weight="700" fill="#CE82FF" font-family="Arial">z</text>`,'#EAF9E0'),
+ garment:()=>S_(`<path d="M60 40 L60 34 Q60 28 66 28 Q72 28 72 22 Q72 16 66 16 Q60 16 60 22" stroke="#7B8190" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <path d="M60 40 L22 58 H98Z" fill="none" stroke="#7B8190" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M44 56 H76 L82 74 L98 106 H22 L38 74Z" fill="#CE82FF"/><rect x="38" y="70" width="44" height="7" rx="3" fill="#A560E8"/>
+   <circle cx="50" cy="92" r="3" fill="#fff" opacity=".7"/><circle cx="64" cy="98" r="3" fill="#fff" opacity=".7"/><circle cx="74" cy="88" r="3" fill="#fff" opacity=".7"/>`,'#F3E8FF'),
+ resemble:()=>S_(`${doll(36,62,1.05,'#1CB0F6','#7A4A2A')}${doll(84,62,1.05,'#1CB0F6','#7A4A2A')}<path d="M54 30 H66 M54 36 H66" stroke="#FF9600" stroke-width="4" stroke-linecap="round"/>`,'#E8F7FF'),
+ alternative:()=>S_(`<rect x="56" y="22" width="8" height="86" rx="4" fill="#A5673F"/>
+   <path d="M64 28 H94 L106 40 L94 52 H64Z" fill="#58CC02"/><path d="M56 58 H26 L14 70 L26 82 H56Z" fill="#1CB0F6"/>
+   <ellipse cx="60" cy="108" rx="26" ry="5" fill="#C6EBA8"/>`,'#EAF9E0'),
+ durable:()=>S_(`<path d="M60 14 L96 28 Q96 80 60 106 Q24 80 24 28Z" fill="#1CB0F6"/><path d="M60 22 L88 33 Q88 76 60 96Z" fill="#1899D6"/>
+   <path d="M43 60 L56 73 L79 46" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,'#E8F7FF'),
+ manufacturer:()=>S_(`<circle cx="94" cy="22" r="8" fill="#D9DCE1"/><circle cx="104" cy="12" r="6" fill="#E5E7EB"/>
+   <rect x="86" y="30" width="15" height="76" rx="3" fill="#6B7080"/>
+   <path d="M12 106 V62 L34 48 V62 L56 48 V62 L78 48 V106Z" fill="#8A8FA0"/>
+   <rect x="20" y="72" width="12" height="10" rx="2" fill="#FFC800"/><rect x="40" y="72" width="12" height="10" rx="2" fill="#FFC800"/><rect x="60" y="72" width="12" height="10" rx="2" fill="#FFC800"/>
+   <rect x="38" y="90" width="18" height="16" rx="3" fill="#4F5563"/>`,'#FFF3E0'),
+ ingredient:()=>S_(`<path d="M70 28 Q64 58 72 64 H98 Q104 58 96 28Z" fill="#E9D3B0"/><path d="M72 28 Q84 22 94 28" stroke="#C9A97A" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <ellipse cx="38" cy="50" rx="11" ry="14" fill="#FFF8EC"/><ellipse cx="56" cy="56" rx="10" ry="13" fill="#F6E3C8"/>
+   <path d="M14 64 H106 Q102 102 60 102 Q18 102 14 64Z" fill="#FF9600"/><path d="M14 64 H106 Q104 72 60 72 Q16 72 14 64Z" fill="#E07F00"/>
+   <path d="M86 94 l6 -8 l6 6 l4 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,'#FFF7D6'),
+ distinctive:()=>{let s='';for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=30+j*30,y=30+i*30;s+=(i==1&&j==1)?star(x,y,15,7,'#FFC800'):`<circle cx="${x}" cy="${y}" r="10" fill="#C9CED6"/>`}return S_(s,'#F3E8FF')},
+ withstand:()=>S_(`<path d="M34 108 Q26 88 40 76 Q40 90 50 92 Q46 76 60 64 Q62 82 72 86 Q74 76 82 74 Q94 92 86 108Z" fill="#FF4B4B"/>
+   <path d="M44 108 Q40 96 50 90 Q52 100 58 100 Q58 90 66 84 Q70 98 76 108Z" fill="#FFC800"/>
+   <rect x="22" y="58" width="76" height="6" rx="3" fill="#4F5563"/>
+   <path d="M38 22 H82 Q92 40 80 58 H40 Q28 40 38 22Z" fill="#1CB0F6"/><rect x="34" y="18" width="52" height="8" rx="4" fill="#1899D6"/>
+   <path d="M46 34 Q52 30 58 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`,'#FFECEC'),
+ unrivalled:()=>S_(`<rect x="40" y="70" width="40" height="38" rx="5" fill="#58CC02"/><rect x="10" y="84" width="30" height="24" rx="5" fill="#C9CED6"/><rect x="80" y="90" width="30" height="18" rx="5" fill="#E2B892"/>
+   <text x="60" y="98" text-anchor="middle" font-family="Arial" font-weight="800" font-size="22" fill="#fff">1</text>
+   <path d="M44 18 H76 V30 Q76 50 60 52 Q44 50 44 30Z" fill="#FFC800"/><path d="M44 22 Q30 22 34 34 Q38 42 46 40 M76 22 Q90 22 86 34 Q82 42 74 40" stroke="#FFC800" stroke-width="5" fill="none"/>
+   <rect x="56" y="50" width="8" height="10" fill="#E0A800"/><rect x="48" y="60" width="24" height="7" rx="3" fill="#E0A800"/>`,'#FFF7D6'),
+ sophisticated:()=>S_(`${gear(46,50,22,9,'#1CB0F6')}${gear(84,82,16,7,'#FF9600')}${gear(88,34,10,6,'#CE82FF')}`,'#E8F7FF'),
+ collectible:()=>S_(`<rect x="10" y="56" width="100" height="6" rx="3" fill="#A5673F"/><rect x="10" y="102" width="100" height="6" rx="3" fill="#A5673F"/>
+   ${doll(30,36,.55,'#FF4B4B','#FFC800')}${doll(60,36,.55,'#1CB0F6','#7A4A2A')}${doll(90,36,.55,'#CE82FF','#4B4B4B')}
+   ${doll(40,82,.55,'#58CC02','#7A4A2A',{bonnet:'#fff'})}${doll(80,82,.55,'#FF9600','#4B4B4B',{button:1})}
+   <path d="M96 66 l12 0 l0 14 l-6 4 l-6 -4z" fill="#FFC800"/>`,'#FFF3E0'),
+ /* paragraph pictures */
+ egypt:()=>S_(`<rect y="80" width="120" height="40" fill="#F4D58D"/><path d="M8 82 L44 30 L80 82Z" fill="#E8B04A"/><path d="M44 30 L80 82 H58Z" fill="#D49530"/>
+   <circle cx="98" cy="22" r="9" fill="#FFC800"/>
+   <path d="M86 46 Q74 46 76 58 L80 104 H96 L100 58 Q102 46 90 46Z" fill="#A5673F"/><circle cx="88" cy="40" r="9" fill="#A5673F"/>
+   <path d="M80 70 H96 M80 80 H96" stroke="#FF4B4B" stroke-width="3"/><path d="M82 90 l3 -4 l3 4 l3 -4 l3 4" stroke="#1CB0F6" stroke-width="2.5" fill="none"/>
+   <circle cx="80" cy="36" r="3" fill="${DK}"/><circle cx="96" cy="36" r="3" fill="${DK}"/><circle cx="78" cy="42" r="3" fill="${DK}"/><circle cx="98" cy="42" r="3" fill="${DK}"/><circle cx="88" cy="31" r="3" fill="${DK}"/>`,'#FFF3D6'),
+ greek:()=>S_(`<rect x="12" y="20" width="96" height="10" rx="3" fill="#D9DCE1"/><rect x="18" y="30" width="14" height="70" fill="#fff"/><rect x="88" y="30" width="14" height="70" fill="#fff"/>
+   <rect x="10" y="100" width="100" height="10" rx="3" fill="#D9DCE1"/><rect x="44" y="76" width="32" height="24" rx="3" fill="#C9CED6"/>
+   ${doll(60,58,.55,'#A5673F','#7A4A2A',{skinArm:'#C88552'})}${star(40,44,5,2,'#FFC800')}${star(80,40,5,2,'#FFC800')}`,'#E8F7FF'),
+ peg:()=>S_(`<path d="M6 28 Q60 44 114 28" stroke="#7B8190" stroke-width="3" fill="none"/>
+   <rect x="26" y="34" width="12" height="44" rx="5" fill="#E2B892"/><circle cx="32" cy="32" r="9" fill="#E2B892"/><path d="M32 60 V80" stroke="#FFF3E0" stroke-width="3"/>
+   <rect x="78" y="34" width="12" height="44" rx="5" fill="#C88552"/><circle cx="84" cy="32" r="9" fill="#C88552"/><path d="M84 60 V80" stroke="#FFF3E0" stroke-width="3"/>
+   <rect x="25" y="48" width="14" height="8" fill="#FF4B4B"/><rect x="77" y="48" width="14" height="8" fill="#1CB0F6"/>
+   <circle cx="29" cy="31" r="1.6" fill="${DK}"/><circle cx="35" cy="31" r="1.6" fill="${DK}"/><circle cx="81" cy="31" r="1.6" fill="${DK}"/><circle cx="87" cy="31" r="1.6" fill="${DK}"/>
+   <rect x="46" y="54" width="26" height="30" rx="3" fill="#fff"/><rect x="54" y="38" width="10" height="20" rx="3" fill="#A5673F"/>`,'#EAF9E0'),
+ wax:()=>S_(`<rect x="22" y="64" width="22" height="40" rx="4" fill="#FFF8EC"/><path d="M33 64 V56" stroke="${DK}" stroke-width="2"/><path d="M33 40 Q26 50 33 56 Q40 50 33 40Z" fill="#FF9600"/>
+   <path d="M44 70 Q47 80 44 84" stroke="#FFF8EC" stroke-width="4" stroke-linecap="round"/>
+   <path d="M62 50 H104 V104 H62Z" fill="#E5E7EB"/><circle cx="83" cy="74" r="16" fill="#FFF0D9"/><circle cx="78" cy="72" r="2" fill="${DK}"/><circle cx="88" cy="72" r="2" fill="${DK}"/>
+   <path d="M79 80 q4 3 8 0" stroke="${DK}" stroke-width="1.6" fill="none" stroke-linecap="round"/><text x="83" y="47" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#7B8190">MOULD</text>`,'#FFF7D6'),
+ bebe:()=>S_(`${doll(60,64,1.5,'#FF86D0','#FFC800',{bonnet:'#fff'})}${star(18,22,6,2.5,'#CE82FF')}${star(102,26,6,2.5,'#CE82FF')}`,'#FFE8EE'),
+ ragdoll:()=>S_(`${doll(60,62,1.45,'#FF4B4B','#FF9600',{button:1,patch:'#1CB0F6'})}<path d="M40 50 l-6 -6 M80 50 l6 -6" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>`,'#FFF3E0'),
+ plasticdoll:()=>S_(`${doll(60,64,1.45,'#CE82FF','#FFC800',{long:1})}${star(20,30,7,3,'#FF86D0')}${star(100,22,6,2.5,'#1CB0F6')}${star(102,92,5,2,'#FFC800')}`,'#F3E8FF')
+};
+const BG1=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="450" fill="#FFF1DC"/><rect y="0" width="800" height="18" fill="#FF9600"/>
+<rect x="560" y="40" width="200" height="150" rx="14" fill="#9EE0FF"/><circle cx="700" cy="85" r="22" fill="#FFC800"/><path d="M560 160 Q620 120 680 150 Q720 130 760 160 V190 H560Z" fill="#58CC02"/>
+<rect x="656" y="40" width="8" height="150" fill="#fff"/><rect x="560" y="111" width="200" height="8" fill="#fff"/>
+<rect x="30" y="140" width="480" height="14" rx="6" fill="#A5673F"/><rect x="30" y="290" width="480" height="14" rx="6" fill="#A5673F"/><rect x="30" y="430" width="740" height="20" fill="#C88552"/>
+${doll(80,100,1.45,'#FF4B4B','#7A4A2A')}${doll(170,100,1.45,'#1CB0F6','#FFC800',{bonnet:'#fff'})}${doll(260,100,1.45,'#58CC02','#4B4B4B',{button:1,patch:'#FFC800'})}${doll(350,100,1.45,'#CE82FF','#FF9600',{long:1})}${doll(440,100,1.45,'#FF9600','#7A4A2A')}
+${doll(80,250,1.45,'#FF86D0','#FFC800',{bonnet:'#FF86D0'})}${doll(170,250,1.45,'#A5673F','#4B4B4B',{skinArm:'#C88552'})}${doll(260,250,1.45,'#1CB0F6','#7A4A2A',{long:1})}${doll(350,250,1.45,'#FF4B4B','#FF9600',{button:1,patch:'#1CB0F6'})}${doll(440,250,1.45,'#58CC02','#FFC800')}
+${doll(640,350,2.2,'#CE82FF','#7A4A2A',{bonnet:'#fff'})}
+<rect x="560" y="230" width="200" height="40" rx="12" fill="#FF4B4B"/><text x="660" y="257" text-anchor="middle" font-family="Arial" font-weight="800" font-size="22" fill="#fff">DOLL SHOP</text>
+</svg>`;
+const BG2=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB36B"/><stop offset="1" stop-color="#FFE3C2"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#sky)"/><circle cx="600" cy="150" r="60" fill="#FFD84D"/>
+<path d="M0 300 Q200 200 400 290 Q600 220 800 290 V450 H0Z" fill="#7BD43B"/><path d="M0 360 Q250 290 500 350 Q680 310 800 350 V450 H0Z" fill="#58CC02"/>
+<rect x="120" y="230" width="170" height="120" rx="8" fill="#FFF8EC"/><path d="M100 236 L205 160 L310 236Z" fill="#FF4B4B"/><rect x="185" y="285" width="40" height="65" rx="6" fill="#A5673F"/>
+<rect x="140" y="255" width="32" height="30" rx="4" fill="#9EE0FF"/><rect x="240" y="255" width="32" height="30" rx="4" fill="#9EE0FF"/>
+<path d="M520 70 L560 110 L520 150 L480 110Z" fill="#CE82FF"/><path d="M520 150 Q530 200 500 240 Q470 280 500 320" stroke="#7B8190" stroke-width="3" fill="none"/>
+${doll(450,360,2,'#1CB0F6','#7A4A2A',{long:1})}${doll(560,370,1.8,'#FF9600','#FFC800',{button:1,patch:'#FF4B4B'})}${doll(660,365,1.9,'#FF86D0','#4B4B4B',{bonnet:'#fff'})}
+<circle cx="90" cy="80" r="26" fill="#fff" opacity=".8"/><circle cx="120" cy="72" r="32" fill="#fff" opacity=".8"/><circle cx="155" cy="84" r="22" fill="#fff" opacity=".8"/>
+</svg>`;
+
+/* ===================== DATA ===================== */
+const VOCAB=[
+ {w:'depict',pos:'v',vi:'miêu tả, khắc hoạ',x:'phá huỷ, làm hỏng',ipa:'/dɪˈpɪkt/',syl:['de','pict'],st:1,svg:'depict',ex:['Early dolls often *depicted* religious figures.','The painting *depicts* a family having dinner together.']},
+ {w:'primitive',pos:'adj',vi:'thô sơ, nguyên thuỷ',x:'hiện đại, tiên tiến',ipa:'/ˈprɪm.ɪ.tɪv/',syl:['prim','i','tive'],st:0,svg:'primitive',ex:['Early dolls were made from *primitive* materials such as clay and fur.','People in the Stone Age used *primitive* tools made of stone.']},
+ {w:'cherish',pos:'v',vi:'trân trọng, yêu quý',x:'vứt bỏ, bỏ đi',ipa:'/ˈtʃer.ɪʃ/',syl:['cher','ish'],st:0,svg:'cherish',ex:['Dolls in Egyptian graves were probably *cherished* possessions.','I *cherish* the letters my grandmother wrote to me.']},
+ {w:'possession',pos:'n',vi:'đồ vật sở hữu, tài sản',x:'cuộc thi, cuộc đua',ipa:'/pəˈzeʃ.ən/',syl:['pos','ses','sion'],st:1,svg:'possession',ex:['His old bike is his most valuable *possession*.','The family lost all their *possessions* in the flood.']},
+ {w:'lifelike',pos:'adj',vi:'giống như thật',x:'dễ vỡ, mỏng manh',ipa:'/ˈlaɪf.laɪk/',syl:['life','like'],st:0,svg:'lifelike',ex:['The main goal was to make the doll as *lifelike* as possible.','The wax fruit looks so *lifelike* that I almost ate it.']},
+ {w:'garment',pos:'n',vi:'quần áo, trang phục',x:'khu vườn, mảnh vườn',ipa:'/ˈɡɑː.mənt/',syl:['gar','ment'],st:0,svg:'garment',ex:['Some ancient dolls had removable *garments*.','This shop sells *garments* made of cotton and linen.']},
+ {w:'resemble',pos:'v',vi:'giống với',x:'tập hợp, tụ tập',ipa:'/rɪˈzem.bəl/',syl:['re','sem','ble'],st:1,svg:'resemble',ex:['A peg wooden doll *resembles* a clothespin.','Mai really *resembles* her mother – they have the same smile.']},
+ {w:'alternative',pos:'n',vi:'sự thay thế, lựa chọn khác',x:'sự lặp lại, sự nhắc lại',ipa:'/ɒlˈtɜː.nə.tɪv/',syl:['al','ter','na','tive'],st:1,svg:'alternative',ex:['An *alternative* to wood was developed in the 1800s.','If the bus is late, walking is a good *alternative*.']},
+ {w:'durable',pos:'adj',vi:'bền, lâu hỏng',x:'dễ vỡ, mau hỏng',ipa:'/ˈdʒʊə.rə.bəl/',syl:['du','ra','ble'],st:0,svg:'durable',ex:['Composition made a *durable* doll that could be mass-produced.','These boots are very *durable* – I have worn them for five years.']},
+ {w:'manufacturer',pos:'n',vi:'nhà sản xuất',x:'người mua hàng',ipa:'/ˌmæn.jəˈfæk.tʃər.ər/',syl:['man','u','fac','tur','er'],st:2,svg:'manufacturer',ex:['*Manufacturers* closely guarded the recipes for their mixtures.','Toyota is a famous car *manufacturer* from Japan.']},
+ {w:'ingredient',pos:'n',vi:'thành phần, nguyên liệu',x:'dụng cụ, công cụ',ipa:'/ɪnˈɡriː.di.ənt/',syl:['in','gre','di','ent'],st:1,svg:'ingredient',ex:['Some mixtures used strange *ingredients* like ash or eggshells.','Rice, fish sauce and herbs are the main *ingredients* of this dish.']},
+ {w:'distinctive',pos:'adj',vi:'đặc biệt, dễ nhận ra',x:'bình thường, phổ biến',ipa:'/dɪˈstɪŋk.tɪv/',syl:['dis','tinc','tive'],st:1,svg:'distinctive',ex:['Some of the most *distinctive* wax dolls were made in England.','She has a *distinctive* laugh – you can recognise it anywhere.']},
+ {w:'withstand',pos:'v',vi:'chịu được, chống chịu',x:'đứng dậy, đứng lên',ipa:'/wɪðˈstænd/',syl:['with','stand'],st:1,svg:'withstand',ex:['Only a few clays can *withstand* such high temperatures.','This house was built to *withstand* strong storms.']},
+ {w:'unrivalled',pos:'adj',vi:'vô đối, không ai sánh bằng',x:'bị bỏ quên, bị lãng quên',ipa:'/ʌnˈraɪ.vəld/',syl:['un','ri','valled'],st:1,svg:'unrivalled',alt:['unrivaled'],ex:['French dolls were *unrivalled* in their artistry.','The view from the top of Fansipan is *unrivalled*.']},
+ {w:'sophisticated',pos:'adj',vi:'tinh vi, phức tạp',x:'đơn giản, sơ sài',ipa:'/səˈfɪs.tɪ.keɪ.tɪd/',syl:['so','phis','ti','cat','ed'],st:1,svg:'sophisticated',ex:['Rag dolls were not as *sophisticated* as dolls made from other materials.','Modern smartphones use very *sophisticated* technology.']},
+ {w:'collectible',pos:'adj',vi:'đáng sưu tầm',x:'dùng một lần',ipa:'/kəˈlek.tə.bəl/',syl:['col','lec','ti','ble'],st:1,svg:'collectible',ex:['Many dollmakers still make *collectible* dolls with traditional materials.','Old stamps and coins are highly *collectible*.']}
+];
+const VI=Object.fromEntries(VOCAB.map((v,i)=>[v.w,i]));
+
+const PARAS=[
+ ['primitive',"What is today a simple children’s toy has a surprisingly rich history. Dolls have been a part of humankind for thousands of years. Often depicting religious figures, or used as playthings, early dolls were probably made from primitive materials such as clay, fur, or wood."],
+ ['egypt',"Dolls constructed of flat pieces of wood, painted with various designs, and {1|with ‘hair’ made of clay}, have often been found in Egyptian graves dating back to 2000 BC. Egyptian tombs of wealthy families have included pottery dolls. Dolls being placed in these graves leads some to believe that they were cherished possessions."],
+ ['greek',"Girls from ancient Greece and Rome {2|offered their wooden dolls to goddesses after they were too ‘grown-up’ to play with dolls}. Most ancient dolls that were found in tombs were very simple creations, often made from such materials as clay, rags, wood, or bone. Some of the more unique dolls were made with ivory or wax. The main goal was to make the doll as lifelike as possible. {3|That ideal led to the creation of dolls with movable limbs and removable garments, dating back to 600 BC}."],
+ ['peg',"Following the era of the ancient dolls, Europe became a major hub for doll production. These dolls were primarily made of wood. Fewer than 30 examples of primitive wooden stump dolls from England survive today. The Grodnertal area of Germany produced many peg wooden dolls, a type of doll that has very simple peg joints and resembles a clothespin (a device for hanging washing on a clothesline). {6|An alternative to wood was developed in the 1800s}."],
+ ['ingredient',"{6|‘Composition’ is a collective term for mixtures} of pulped wood or paper that were used to make doll heads and bodies. These mixtures were moulded under pressure, creating a durable doll that could be mass-produced. {6|Manufacturers closely guarded the recipes for their mixtures}, sometimes using strange ingredients like ash or eggshells. Papier-mâché, a type of composition, was one of the most popular mixtures."],
+ ['wax',"In addition to wooden dolls, {4|wax dolls grew in popularity in the 17th and 18th centuries}. Munich in Germany was a major manufacturing centre for wax dolls. Wax dollmakers would model a doll’s head in wax or clay, and then {5|cover it with plaster to create a mould}. Then they would pour melted wax into the cast. The wax for the head would be very thin, no more than 3 mm. Some of the most distinctive wax dolls were created in England between 1850 and 1930. One of the first dolls that portrayed a baby was made in England from wax at the beginning of the 19th century."],
+ ['withstand',"Around the same time, porcelain became popular. It is made by firing special clays in a kiln at more than 2,372 degrees Fahrenheit (1300°C), and only a few clays can withstand firing at such high temperatures. Porcelain is used generically to refer to both china and bisque dolls; china is glazed, whereas bisque is unglazed. Germany, France, and Denmark started creating china heads for dolls in the 1840s. These china heads were replaced in the 1860s by ones made of bisque. {7|Bisque, which is porcelain fired twice with colour added to it after the first firing, looked more like skin than china did}."],
+ ['bebe',"In France, the bébé was popular in the 1880s, and it has become a highly sought-after doll today. The bébé, first made in the 1850s, was different from its predecessors because it depicted a younger girl. Until then, most French dolls were representations of adults. {8|Although the French dolls were unrivalled in their artistry, German bisque dolls became quite popular because they were not as expensive}. Kammer &amp; Reinhardt introduced a bisque character doll in the 1900s, starting a trend of creating realistic dolls."],
+ ['ragdoll',"{9|For many centuries, rag dolls were made by mothers for their children}. The term ‘rag doll’ refers generically to dolls made of any fabric. {10|‘Cloth doll’ refers to a subset of rag dolls made of linen or cotton}. {9|Commercially produced rag dolls were first introduced in the 1850s} by English and American manufacturers. Although not as sophisticated as dolls made from other materials, rag dolls were well loved, often as a child’s first toy."],
+ ['manufacturer',"Dollmaking did not become an industry in the United States until after the Civil War in the 1860s. Doll production was concentrated in the New England region of the United States, with dolls made from a variety of materials such as leather, rubber, papier-mâché, and cloth. Celluloid was developed in the state of New Jersey in the late 1860s and was used to manufacture dolls until the mid-1950s. German, French, American, and Japanese factories churned out cheaply produced celluloid dolls in mass quantities. However, celluloid fell out of favour because of its extreme flammability and {11|propensity to fade in bright light}."],
+ ['plasticdoll',"After World War I, dollmakers experimented with plastics. Hard plastic dolls were manufactured in the 1940s. {12|They resembled composition dolls, but they were much more durable}. Other materials used in doll manufacturing included rubber, foam rubber, and vinyl in the 1950s and 1960s. Vinyl changed dollmaking, allowing dollmakers to root hair into the head, rather than using wigs or painting the hair. Although most dolls are now mass-manufactured using these modern materials, many modern dollmakers are still using the traditional materials of the past to {13|make collectible dolls}."]
+];
+const KEY={1:['clay'],2:['goddesses'],3:['limbs'],4:['wax'],5:['plaster'],6:['composition'],7:'False',8:'True',9:'False',10:'True',11:'True',12:'False',13:'Not Given'};
+const NOTE_PROMPT={1:'Egypt, 2000 BC – ____ was used for the hair',2:'Ancient Greece and Rome – dolls were given to ____ by older girls',3:'600 BC – realistic dolls had separate clothes and ____ that could be put in different positions',4:'17th and 18th centuries – dolls made of ____ became more common',5:'17th and 18th centuries – moulds made of ____',6:'1800s – new group of mixtures known as ____'};
+const TFNG={7:'Bisque dolls appear less realistic than dolls made of china.',8:'French dolls tended to cost more than German bisque dolls.',9:'The first rag dolls were made in the 1850s.',10:'Only dolls made of cotton or linen are classified as cloth dolls.',11:'Dolls made of celluloid tended to lose their colour.',12:'Composition dolls lasted longer than the plastic dolls that were made in the 1940s.',13:'Doll collectors prefer a doll to be dressed in its original clothing.'};
+
+const SPEAK=[
+ {q:'Describe a toy you loved when you were a child.',w:['cherish','possession','durable','lifelike','garment','primitive']},
+ {q:'Why do some people collect old toys or dolls?',w:['collectible','distinctive','cherish','possession','unrivalled','sophisticated']},
+ {q:'Are toys today better than toys in the past? Why?',w:['durable','sophisticated','primitive','manufacturer','alternative','lifelike']},
+ {q:'Should dolls and toys look lifelike? Why or why not?',w:['lifelike','resemble','depict','distinctive','sophisticated']},
+ {q:'Why is a handmade gift often special?',w:['cherish','possession','distinctive','unrivalled','primitive']},
+ {q:'Design a new toy for children today. What is it like?',w:['depict','durable','garment','withstand','alternative','ingredient']}
+];
+const GAPS={bank:['cherished','durable','depicts','resembles','withstand','alternative'],items:[
+ ['My grandmother’s old ring is her most','possession.','cherished'],
+ ['This phone case is very','– it didn’t break when I dropped it.','durable'],
+ ['The painting','a busy market in Hanoi.','depicts'],
+ ['My little brother really','our father – they have the same eyes.','resembles'],
+ ['Glass cannot','very high temperatures, so it may crack.','withstand'],
+ ['Cycling is a cheap','to driving a car.','alternative']]};
+const MCQS=[
+ ['Early dolls ______ from clay, fur or wood.',['were made','was made','made of','were making'],0],
+ ['Bisque looked more like skin ______ china did.',['than','then','as','that'],0],
+ ['German dolls were popular because they were not ______ expensive as French ones.',['as','more','too','very'],0],
+ ['Bisque, ______ is porcelain fired twice, looked more like skin.',['which','who','what','where'],0],
+ ['Dollmaking did not become an industry ______ after the Civil War.',['until','since','while','during'],0]
+];
+const ORDERS=[
+ ['Rag','dolls','were','often','a','child’s','first','toy','.'],
+ ['Although','celluloid','dolls','were','cheap',',','they','faded','in','bright','light','.'],
+ ['Composition','dolls','were','durable',',','so','they','could','be','mass-produced','.']
+];
+const ERRS=[
+ {t:['Porcelain','are','made','by','firing','special','clays','in','a','kiln.'],e:1,fix:['is']},
+ {t:['Hard','plastic','dolls','was','manufactured','in','the','1940s.'],e:3,fix:['were']},
+ {t:['Wax','dolls','grew','in','popular','in','the','17th','and','18th','centuries.'],e:4,fix:['popularity']},
+ {t:['Bisque','looked','more','like','skin','then','china','did.'],e:5,fix:['than']}
+];
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' -]/g,'').replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={
+ ok:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#58CC02"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ no:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#FF4B4B"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ mag:'<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="#FFF" stroke="#FF9600" stroke-width="2.8"/><path d="M15 15l5.5 5.5" stroke="#FF9600" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-5L15 5l4 4L9 19z" fill="#FFC800"/><path d="M4 20l1-5 4 4z" fill="#4B4B4B"/></svg>',
+ eraser:'<svg viewBox="0 0 24 24"><path d="M3 15l9-9 7 7-6 6H8z" fill="#FF86D0"/><path d="M3 15l5 4h5l-7-7z" fill="#CE82FF"/></svg>',
+ spk:'<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+};
+const bold=s=>esc(s).replace(/\*(.+?)\*/g,'<b>$1</b>');
+const fmt=sec=>`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+
+/* ===================== SOUND ===================== */
+let AC;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,type='sine',v=.22,f2){try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function noise(t0,d,v=.15){try{const a=ac(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(a.destination);s.start(a.currentTime+t0)}catch(e){}}
+const SND={
+ ting:()=>tone(1568,0,.5,'sine',.22),
+ tingting:()=>{tone(1568,0,.3);tone(2093,.13,.55)},
+ pop:()=>tone(880,0,.1,'sine',.3,160),
+ flip:()=>tone(520,0,.06,'triangle',.12,300),
+ ohno:()=>{tone(392,0,.32,'triangle',.22,370);tone(311,.32,.6,'triangle',.22,240)},
+ cash:()=>{noise(0,.12,.18);tone(2637,.08,.6,'sine',.2);tone(3136,.16,.8,'sine',.18)},
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.45,'triangle',.2)),
+ tick:()=>tone(1200,0,.04,'square',.05)
+};
+
+/* ===================== AUDIO (real recordings from Wiktionary / Wikimedia Commons) ===================== */
+const AUD={};
+async function findAudio(word,alts=[]){
+  if(AUD[word]!==undefined)return AUD[word];
+  AUD[word]=null;
+  try{
+    for(const w of [word,...alts]){
+      const r=await fetch(`https://en.wiktionary.org/w/api.php?action=query&format=json&origin=*&prop=images&imlimit=100&titles=${encodeURIComponent(w)}`).then(r=>r.json());
+      const pg=Object.values(r.query.pages)[0];const imgs=(pg.images||[]).map(i=>i.title).filter(t=>/\.(ogg|oga|wav|mp3|flac|opus)$/i.test(t));
+      const rank=t=>/^File:en-(uk|gb)-/i.test(t)?0:/^File:en-us-/i.test(t)?1:/^File:LL-Q1860/i.test(t)?2:/^File:en-/i.test(t)?3:9;
+      const c=imgs.filter(t=>rank(t)<9).sort((a,b)=>rank(a)-rank(b));
+      for(const f of c){
+        const j=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=videoinfo&viprop=url|derivatives&titles=${encodeURIComponent(f)}`).then(r=>r.json());
+        const p=Object.values(j.query.pages)[0];const vi=p.videoinfo&&p.videoinfo[0];if(!vi)continue;
+        const t=document.createElement('audio');
+        const mp3=(vi.derivatives||[]).find(d=>/mpeg|mp3/i.test(d.type||'')||/mp3/i.test(d.transcodekey||''));
+        let src=vi.url;
+        if(/\.(ogg|oga|opus)$/i.test(src)&&!t.canPlayType('audio/ogg; codecs="vorbis"')&&mp3)src=mp3.src;
+        AUD[word]=src;return src;
+      }
+    }
+  }catch(e){}
+  return null;
+}
+
+/* ===================== STATE ===================== */
+const STEPS=[
+ {id:'start'},
+ {id:'words',stage:0},{id:'stress',stage:0},{id:'flip',stage:0},
+ {id:'read',stage:1},
+ {id:'match1',stage:2},{id:'match2',stage:2},{id:'speak',stage:2},{id:'gap',stage:2},{id:'mcq',stage:2},{id:'order',stage:2},{id:'error',stage:2},
+ {id:'submit',stage:3},{id:'done',stage:4}
+];
+const STAGES=['Pre-reading','While-reading','Post-reading','Submit'];
+let S;
+function newState(prev){
+  return {
+    name:prev?prev.name:'',cls:prev?prev.cls:'',attempt:prev?prev.attempt+1:1,
+    step:0,started:0,working:false,fsExits:0,tabSwitches:0,
+    order:shuffle(VOCAB.map((_,i)=>i)),stressOrder:shuffle(VOCAB.map((_,i)=>i)),flip:shuffle(VOCAB.map((_,i)=>i)),
+    mSwap:VOCAB.map(()=>Math.random()<.5),wi:0,si:0,wordsOk:{},stressOk:{},
+    reading:null,checked:false,score:0,res:{},
+    post:{match1:false,match2:false,gap:false,mcq:false,order:false,error:false,spoken:0},
+    wrong:{words:0,stress:0,match1:0,match2:0,gap:0,mcq:0,order:0,error:0},
+    g1:shuffle(VOCAB.map((_,i)=>i)).slice(0,8),
+    mcqOrder:MCQS.map(m=>shuffle(m[1].map((_,i)=>i))),gapOrder:shuffle(GAPS.items.map((_,i)=>i)),
+    orderPools:ORDERS.map(o=>shuffle(o.map((_,i)=>i))),errOrder:shuffle(ERRS.map((_,i)=>i)),
+    sent:false
+  };
+}
+S=newState();
+S.g2=VOCAB.map((_,i)=>i).filter(i=>!S.g1.includes(i));
+
+/* ===================== FULL SCREEN & LOGGING ===================== */
+function enterFS(){try{localStorage.setItem('scorm_fullscreen','1')}catch(e){}const d=document.documentElement;const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const p=f.call(d);if(p&&p.catch)p.catch(()=>{})}}
+function exitFS(){const f=document.exitFullscreen||document.webkitExitFullscreen;if((document.fullscreenElement||document.webkitFullscreenElement)&&f){const p=f.call(document);if(p&&p.catch)p.catch(()=>{})}}
+function onFS(){if(!(document.fullscreenElement||document.webkitFullscreenElement)&&S.working){S.fsExits++;$('#warn').style.display='flex'}}
+document.addEventListener('fullscreenchange',onFS);document.addEventListener('webkitfullscreenchange',onFS);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.working){S.tabSwitches++;$('#warn').style.display='flex'}});
+$('#backfs').onclick=()=>{$('#warn').style.display='none';enterFS()};
+
+/* ===================== SCORM 1.2 (optional) ===================== */
+function findAPI(w){let n=0;while(w&&!w.API&&w.parent&&w.parent!==w&&n<12){w=w.parent;n++}return w&&w.API?w.API:null}
+let API=null;try{API=findAPI(window)||(window.opener&&findAPI(window.opener))}catch(e){}
+if(API){try{API.LMSInitialize('')}catch(e){API=null}}
+window.addEventListener('beforeunload',()=>{if(API)try{API.LMSFinish('')}catch(e){}});
+
+/* ===================== RENDER ===================== */
+const main=$('#main');
+function renderStages(){
+  const st=STEPS[S.step].stage;
+  $('#stages').innerHTML=STEPS[S.step].id==='start'?'':STAGES.map((n,i)=>`<span class="stg ${i===st?'on':i<st?'done':''}">${n}</span>`).join('');
+}
+function go(i){S.step=i;renderStages();main.scrollTop=0;window.scrollTo(0,0);R[STEPS[i].id]()}
+function next(){go(S.step+1)}
+function navBar(canNext,label='Next',dots='',showBack=S.step>1){return `<div class="nav"><button class="btn ghost" id="bk" ${showBack?'':'style="visibility:hidden"'}>Back</button><div class="dots">${dots}</div><button class="btn green" id="nx" ${canNext?'':'disabled'}>${label}</button></div>`}
+function bindNav(onNext,onBack){const n=$('#nx'),b=$('#bk');if(n)n.onclick=onNext||next;if(b)b.onclick=onBack||(()=>go(S.step-1))}
+
+const R={};
+R.start=()=>{
+  main.innerHTML=`<section class="card start">
+    <div>${ICON.collectible()}</div>
+    <div><div class="count">IELTS Reading homework</div><h2>Dolls through the ages</h2>
+      <ol class="flow">
+        <li><b>1</b>Pre-reading: 16 new words, word stress, flip cards</li>
+        <li><b>2</b>While-reading: Questions 1–13</li>
+        <li><b>3</b>Post-reading: matching, speaking, language practice</li>
+        <li><b>4</b>Submit your work</li>
+      </ol>
+      <label for="nm">Full name</label><input id="nm" autocomplete="off" value="${esc(S.name)}">
+      <label for="cl">Class</label><input id="cl" autocomplete="off" value="${esc(S.cls)}">
+      <div style="margin-top:22px"><button class="btn green" id="go" disabled>Start</button></div>
+    </div></section>`;
+  const chk=()=>{$('#go').disabled=!($('#nm').value.trim()&&$('#cl').value.trim())};
+  $('#nm').oninput=chk;$('#cl').oninput=chk;chk();
+  $('#go').onclick=()=>{S.name=$('#nm').value.trim();S.cls=$('#cl').value.trim();
+    try{const k='dolls_att_'+norm(S.name)+'_'+norm(S.cls);const a=+(localStorage.getItem(k)||0)+1;localStorage.setItem(k,a);S.attempt=Math.max(S.attempt,a)}catch(e){}
+    S.started=Date.now();S.working=true;enterFS();SND.ting();next()};
+};
+
+/* ---- Pre 1: words ---- */
+R.words=()=>{
+  const i=S.wi,v=S.order[i],d=VOCAB[v];
+  const opts=S.mSwap[v]?[d.x,d.vi]:[d.vi,d.x];
+  const dots=S.order.map((o,k)=>`<span class="dot ${k===i?'cur':S.wordsOk[o]?'ok':''}"></span>`).join('');
+  main.innerHTML=`<section class="card"><div class="count">New words · ${i+1} / 16</div>
+   <div class="wgrid"><div class="fig">${ICON[d.svg]()}</div>
+   <div><h2 class="word">${d.w} <small>(${d.pos})</small></h2>
+   <ol class="ex">${d.ex.map(e=>`<li>${bold(e)}</li>`).join('')}</ol>
+   <p class="ask">Read the examples. What does <i>${d.w}</i> mean?</p>
+   <div class="mopts">${opts.map(o=>`<button class="mopt" data-ok="${o===d.vi?1:0}">${o}</button>`).join('')}</div></div></div></section>
+   ${navBar(S.wordsOk[v],i<15?'Next word':'Next: word stress',dots,i>0)}`;
+  if(S.wordsOk[v])$$('.mopt').forEach(b=>{if(b.dataset.ok==='1')b.classList.add('right')});
+  $$('.mopt').forEach(b=>b.onclick=()=>{
+    if(S.wordsOk[v])return;
+    if(b.dataset.ok==='1'){b.classList.add('right','pop');S.wordsOk[v]=true;SND.tingting();$('#nx').disabled=false}
+    else{b.classList.add('wrong','shake');b.disabled=true;S.wrong.words++;SND.ohno()}
+  });
+  bindNav(()=>{if(i<15){S.wi++;R.words()}else next()},()=>{if(i>0){S.wi--;R.words()}else go(S.step-1)});
+};
+
+/* ---- Pre 2: word stress ---- */
+R.stress=()=>{
+  const i=S.si,v=S.stressOrder[i],d=VOCAB[v],done=S.stressOk[v];
+  const dots=S.stressOrder.map((o,k)=>`<span class="dot ${k===i?'cur':S.stressOk[o]?'ok':''}"></span>`).join('');
+  main.innerHTML=`<section class="card center"><div class="count">Word stress · ${i+1} / 16</div>
+   <h3>Click the <u>stressed</u> syllable.</h3>
+   <div style="display:flex;justify-content:center"><div class="fig" style="width:150px">${ICON[d.svg]()}</div></div>
+   <div class="sylls">${d.syl.map((s,k)=>`<button class="syl ${done&&k===d.st?'big':''}" data-k="${k}">${s}</button>`).join('')}</div>
+   <div class="after" id="after"></div></section>${navBar(done,i<15?'Next word':'Next: flip cards',dots)}`;
+  const showAfter=()=>{
+    $('#after').innerHTML=`<div class="ipa">${d.ipa}</div><button class="spk hidden" id="spk">${IC.spk} Listen</button>
+      <div class="say">Now say <i>${d.w}</i> aloud three times.</div>`;
+    findAudio(d.w,d.alt).then(src=>{if(!src||S.stressOrder[S.si]!==v)return;const b=$('#spk');if(!b)return;b.classList.remove('hidden');const a=new Audio(src);b.onclick=()=>{a.currentTime=0;a.play()};});
+  };
+  if(done)showAfter();
+  $$('.syl').forEach(b=>b.onclick=()=>{
+    if(S.stressOk[v])return;
+    if(+b.dataset.k===d.st){b.classList.add('big');S.stressOk[v]=true;SND.tingting();showAfter();$('#nx').disabled=false}
+    else{b.classList.add('no','shake');S.wrong.stress++;SND.ohno();setTimeout(()=>b.classList.remove('no','shake'),500)}
+  });
+  bindNav(()=>{if(i<15){S.si++;R.stress()}else next()},()=>{if(i>0){S.si--;R.stress()}else{S.wi=15;go(S.step-1)}});
+};
+
+/* ---- Pre 3: flip cards ---- */
+R.flip=()=>{
+  main.innerHTML=`<section class="card"><div class="count">Flip cards</div><p class="instr">Say the meaning of each word, then click the card to check.</p>
+   <div class="fgrid">${S.flip.map(v=>{const d=VOCAB[v];return `<button class="flip"><div class="in"><div class="f">${ICON[d.svg]()}<span>${d.w}</span></div><div class="bk">${d.vi}</div></div></button>`}).join('')}</div></section>
+   ${navBar(true,'Start reading')}`;
+  $$('.flip').forEach(b=>b.onclick=()=>{b.classList.toggle('on');SND.flip()});
+  bindNav(null,()=>{S.si=15;go(S.step-1)});
+};
+
+/* ---- While: reading ---- */
+function buildReading(){
+  const wrap=document.createElement('div');wrap.className='reading';
+  const passage=PARAS.map(([pic,t],k)=>`<p class="para" data-p="${k+1}"><span class="pn">${k+1}</span><span class="pfig">${ICON[pic]()}</span>${t.replace(/\{(\d+)\|([^}]*)\}/g,'<span class="ev" data-q="$1">$2</span>')}</p>`).join('');
+  const gap=n=>`<span class="qwrap"><b class="qn">${n}</b><input class="gap" data-q="${n}" autocomplete="off" spellcheck="false"><span class="mk" data-q="${n}"></span><button class="mag hidden" data-q="${n}" title="Show where the information is">${IC.mag}</button></span>`;
+  const notes=`<div class="notes hl-zone"><p class="nt">Dolls</p>
+    <p class="nh">Earliest known dolls</p><ul><li>represented religious figures</li><li>used as toys</li></ul>
+    <p class="nh">Egypt, 2000 BC</p><ul><li>bodies were made of wood</li><li>${gap(1)} was used for the hair</li></ul>
+    <p class="nh">Ancient Greece and Rome</p><ul><li>dolls were given to ${gap(2)} by older girls</li></ul>
+    <p class="nh">600 BC</p><ul><li>realistic dolls had separate clothes and ${gap(3)} that could be put in different positions</li></ul>
+    <p class="nh">17th and 18th centuries</p><ul><li>dolls made of ${gap(4)} became more common</li><li>moulds made of ${gap(5)}</li></ul>
+    <p class="nh">1800s</p><ul><li>new manufacturing process developed</li><li>new group of mixtures known as ${gap(6)}</li><li>recipes for these mixtures kept secret</li></ul></div>`;
+  const tf=Object.entries(TFNG).map(([n,s])=>`<div class="tf" data-q="${n}"><p class="hl-zone"><b class="qn">${n}</b> ${s}<span class="mk" data-q="${n}"></span><button class="mag hidden" data-q="${n}" title="Show where the information is">${IC.mag}</button></p>
+    <div class="opts">${['True','False','Not Given'].map(o=>`<label><input type="radio" name="q${n}" value="${o}"><span>${o}</span></label>`).join('')}</div></div>`).join('');
+  wrap.innerHTML=`<div class="tools"><button class="tool" id="hlbtn">${IC.pen} Highlighter: <span>off</span></button><button class="tool" id="clr">${IC.eraser} Clear highlights</button>
+    <span class="note" id="rnote" style="margin-left:auto"></span></div>
+   <div class="split"><div class="pane" id="ppane"><h2 class="ptitle">Dolls through the ages</h2><div id="passage" class="hl-zone">${passage}</div></div>
+   <div class="pane" id="qpane"><p class="qh"><b>Questions 1–6</b></p><p class="qi">Complete the notes below. Write <b>ONE WORD ONLY</b> from the passage for each answer.</p>${notes}
+   <p class="qh"><b>Questions 7–13</b></p><p class="qi">Choose <b>TRUE</b> if the statement agrees with the information given in the text, choose <b>FALSE</b> if the statement contradicts the information, or choose <b>NOT GIVEN</b> if there is no information on this.</p>${tf}
+   <div class="checkbar"><button class="btn" id="chk" disabled>Check my answers</button><span class="note" id="chknote">Answer all 13 questions to see your score.</span><span class="score" id="score"></span><button class="btn green hidden" id="topost" style="margin-left:auto">Next: post-reading</button></div></div></div>`;
+  // events
+  let hl=false;
+  wrap.querySelector('#hlbtn').onclick=e=>{hl=!hl;e.currentTarget.classList.toggle('on',hl);e.currentTarget.querySelector('span').textContent=hl?'on':'off';wrap.classList.toggle('hlmode',hl)};
+  wrap.querySelector('#clr').onclick=()=>wrap.querySelectorAll('mark.hl').forEach(unwrap);
+  wrap.addEventListener('mouseup',()=>{if(hl)setTimeout(()=>doHighlight(wrap),0)});
+  wrap.addEventListener('click',e=>{const m=e.target.closest('mark.hl');if(m&&hl&&getSelection().isCollapsed)unwrap(m)});
+  const upd=()=>{const all=answeredAll(wrap);wrap.querySelector('#chk').disabled=!all||S.checked};
+  wrap.querySelectorAll('.gap').forEach(g=>g.addEventListener('input',upd));
+  wrap.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{upd();SND.pop()}));
+  wrap.querySelector('#chk').onclick=()=>checkReading(wrap);
+  wrap.querySelector('#topost').onclick=next;
+  wrap.querySelectorAll('.mag').forEach(b=>b.onclick=()=>magnify(wrap,+b.dataset.q));
+  return wrap;
+}
+function getAns(wrap,n){if(n<=6)return wrap.querySelector(`.gap[data-q="${n}"]`).value.trim();const c=wrap.querySelector(`input[name=q${n}]:checked`);return c?c.value:''}
+function answeredAll(wrap){for(let n=1;n<=13;n++)if(!getAns(wrap,n))return false;return true}
+function checkReading(wrap){
+  let sc=0;
+  for(let n=1;n<=13;n++){
+    const a=getAns(wrap,n);const ok=n<=6?KEY[n].includes(norm(a)):a===KEY[n];
+    S.res[n]={a,ok};if(ok)sc++;
+    wrap.querySelector(`.mk[data-q="${n}"]`).innerHTML=ok?IC.ok:IC.no;
+    wrap.querySelector(`.mag[data-q="${n}"]`).classList.remove('hidden');
+    if(n<=6){const g=wrap.querySelector(`.gap[data-q="${n}"]`);g.classList.add(ok?'ok':'no');g.readOnly=true}
+    else{const t=wrap.querySelector(`.tf[data-q="${n}"]`);t.classList.add(ok?'ok':'no');t.querySelectorAll('input').forEach(i=>i.disabled=true)}
+  }
+  S.checked=true;S.score=sc;
+  wrap.querySelector('#chk').classList.add('hidden');wrap.querySelector('#chknote').textContent='Click the magnifier to see where the information is.';
+  wrap.querySelector('#score').textContent=`Score: ${sc} / 13`;wrap.querySelector('#topost').classList.remove('hidden');
+  sc>=10?SND.win():sc>=7?SND.cash():SND.tingting();
+}
+function magnify(wrap,n){
+  wrap.querySelectorAll('.ev-on').forEach(e=>e.classList.remove('ev-on'));wrap.querySelectorAll('.ev-tag').forEach(e=>e.remove());
+  const spans=[...wrap.querySelectorAll(`.ev[data-q="${n}"]`)];
+  spans.forEach(s=>s.classList.add('ev-on'));
+  if(spans[0]){const p=spans[0].closest('.para');const t=document.createElement('span');t.className='ev-tag';t.textContent=`Q${n} · Paragraph ${p.dataset.p}`;spans[0].before(t);
+    spans[0].scrollIntoView({behavior:'smooth',block:'center'})}
+  SND.pop();
+}
+function unwrap(m){const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()}
+function doHighlight(wrap){
+  const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
+  const rg=sel.getRangeAt(0);
+  const zoneOf=n=>(n.nodeType===3?n.parentNode:n).closest('.hl-zone');
+  const z1=zoneOf(rg.startContainer),z2=zoneOf(rg.endContainer);
+  if(!z1||z1!==z2||!wrap.contains(z1))return;
+  const root=rg.commonAncestorContainer.nodeType===3?rg.commonAncestorContainer.parentNode:rg.commonAncestorContainer;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>rg.intersectsNode(n)&&!n.parentNode.closest('svg,button,label,input,.qn,.pn,.ev-tag')&&n.nodeValue.trim()?1:2});
+  const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  nodes.forEach(n=>{
+    let s=0,e=n.nodeValue.length;
+    if(n===rg.startContainer)s=rg.startOffset;if(n===rg.endContainer)e=rg.endOffset;
+    if(s>=e)return;
+    if(n.parentNode.closest('mark.hl'))return;
+    let t=n;if(s>0)t=t.splitText(s);if(e-s<t.nodeValue.length)t.splitText(e-s);
+    const m=document.createElement('mark');m.className='hl';t.parentNode.insertBefore(m,t);m.appendChild(t);
+  });
+  sel.removeAllRanges();
+}
+R.read=()=>{
+  if(!S.reading)S.reading=buildReading();
+  main.innerHTML='';main.appendChild(S.reading);
+};
+
+/* ---- Post: matching ---- */
+function matchGame(key,ids,mode,bg,title){
+  const tiles=shuffle([...ids.map(i=>({i,t:'w'})),...ids.map(i=>({i,t:'m'}))]);
+  main.innerHTML=`<section class="card"><div class="count">${title}</div><p class="instr">${mode==='vi'?'Match each word with its Vietnamese meaning.':'Match each word with its picture.'} Matched pairs disappear and reveal a picture.</p>
+    <div class="mwrap">${bg}<div class="mgrid">${tiles.map(o=>`<button class="tile" data-i="${o.i}" data-t="${o.t}">${o.t==='w'?VOCAB[o.i].w:mode==='vi'?VOCAB[o.i].vi:ICON[VOCAB[o.i].svg]()}</button>`).join('')}</div></div></section>
+    ${navBar(S.post[key])}`;
+  if(S.post[key])$$('.tile').forEach(t=>t.classList.add('gone'));
+  let sel=null,left=ids.length;
+  $$('.tile').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('gone'))return;
+    if(!sel){sel=b;b.classList.add('sel');SND.pop();return}
+    if(sel===b){b.classList.remove('sel');sel=null;return}
+    if(sel.dataset.i===b.dataset.i&&sel.dataset.t!==b.dataset.t){
+      sel.classList.add('gone');b.classList.add('gone');sel=null;left--;SND.ting();
+      if(left===0){S.post[key]=true;SND.win();$('#nx').disabled=false}
+    }else{const a=sel;a.classList.add('bad','shake');b.classList.add('bad','shake');S.wrong[key]++;SND.ohno();
+      setTimeout(()=>{a.classList.remove('bad','shake','sel');b.classList.remove('bad','shake')},450);sel=null}
+  });
+  bindNav(null,S.step===5?()=>go(4):null);
+}
+R.match1=()=>matchGame('match1',S.g1,'vi',BG1,'Post-reading · Word match 1');
+R.match2=()=>matchGame('match2',S.g2,'pic',BG2,'Post-reading · Word match 2');
+
+/* ---- Post: speaking ---- */
+R.speak=()=>{
+  main.innerHTML=`<section class="card"><div class="count">Post-reading · Speaking</div>
+   <p class="instr">Draw a question, then draw 2 word cards. Answer the question aloud and use both words. Start the timer when you are ready.</p>
+   <div class="spgrid"><div><div class="qbox" id="qb">Click “Draw a question”.</div>
+     <div class="row" style="margin-top:16px"><button class="btn" id="dq">Draw a question</button><button class="btn" id="dw" disabled>Draw 2 word cards</button></div></div>
+   <div><div class="vcards"><div class="vc" id="v1"></div><div class="vc" id="v2"></div></div>
+     <div class="timer" id="tm">01:00</div><div class="row" style="margin-top:8px"><button class="btn green" id="ts" disabled>Start timer</button></div></div></div></section>
+   ${navBar(true)}`;
+  let cur=null,tmr=null;
+  const card=(el,w)=>{el.innerHTML=`${ICON[VOCAB[VI[w]].svg]()}<span>${w}</span>`};
+  $('#dq').onclick=()=>{
+    clearInterval(tmr);$('#tm').textContent='01:00';$('#tm').classList.remove('low');$('#v1').innerHTML='';$('#v2').innerHTML='';
+    $('#dq').disabled=$('#dw').disabled=$('#ts').disabled=true;$('#qb').classList.add('spin');
+    const t0=Date.now();let last=-1;
+    (function spin(){const e=Date.now()-t0;let k;do{k=Math.random()*SPEAK.length|0}while(k===last);last=k;$('#qb').textContent=SPEAK[k].q;SND.tick();
+      if(e<2000)setTimeout(spin,60+e/14);else{cur=SPEAK[k];$('#qb').classList.remove('spin');$('#qb').classList.add('pop');setTimeout(()=>$('#qb').classList.remove('pop'),400);SND.tingting();$('#dq').disabled=false;$('#dw').disabled=false}})();
+  };
+  $('#dw').onclick=()=>{
+    $('#dw').disabled=true;const pick=shuffle(cur.w).slice(0,2);const t0=Date.now();
+    (function spin(){const e=Date.now()-t0;card($('#v1'),VOCAB[Math.random()*16|0].w);card($('#v2'),VOCAB[Math.random()*16|0].w);SND.tick();
+      if(e<1200)setTimeout(spin,70+e/12);else{card($('#v1'),pick[0]);card($('#v2'),pick[1]);SND.cash();$('#ts').disabled=false;$('#dw').disabled=false;S.post.spoken++}})();
+  };
+  $('#ts').onclick=()=>{
+    clearInterval(tmr);let s=60;$('#ts').disabled=true;SND.ting();
+    tmr=setInterval(()=>{s--;$('#tm').textContent=fmt(s);$('#tm').classList.toggle('low',s<=10);if(s<=0){clearInterval(tmr);SND.tingting();$('#ts').disabled=false}},1000);
+  };
+  bindNav(()=>{clearInterval(tmr);next()},()=>{clearInterval(tmr);go(S.step-1)});
+};
+
+/* ---- Post: gap fill ---- */
+R.gap=()=>{
+  main.innerHTML=`<section class="card"><div class="count">Post-reading · Language practice 1</div><p class="instr">Complete each sentence with a word from the box. Use each word once.</p>
+   <div class="bank">${shuffle(GAPS.bank).map(w=>`<span>${w}</span>`).join('')}</div>
+   <ol class="lp">${S.gapOrder.map((k,n)=>{const it=GAPS.items[k];return `<li><span class="n">${n+1}</span><span>${esc(it[0])} <input class="gap" data-k="${k}" autocomplete="off" spellcheck="false"> ${esc(it[1])}</span></li>`}).join('')}</ol>
+   <div style="margin-top:14px"><button class="btn" id="ck">Check</button> <span class="okline" id="ok"></span></div></section>${navBar(S.post.gap)}`;
+  if(S.post.gap)$$('.lp .gap').forEach(g=>{g.value=GAPS.items[g.dataset.k][2];g.classList.add('ok');g.readOnly=true});
+  $('#ck').onclick=()=>{let all=true,bad=false;
+    $$('.lp .gap').forEach(g=>{if(g.readOnly)return;const ok=norm(g.value)===GAPS.items[g.dataset.k][2];
+      if(ok){g.classList.remove('no');g.classList.add('ok');g.readOnly=true}else{all=false;if(g.value.trim()){bad=true;g.classList.add('no','shake');setTimeout(()=>g.classList.remove('shake'),400)}}});
+    if(bad){S.wrong.gap++;SND.ohno()}else SND.ting();
+    if(all){S.post.gap=true;SND.win();$('#ok').textContent='All correct!';$('#nx').disabled=false}};
+  bindNav();
+};
+
+/* ---- Post: MCQ ---- */
+R.mcq=()=>{
+  main.innerHTML=`<section class="card"><div class="count">Post-reading · Language practice 2</div><p class="instr">Choose the correct answer.</p>
+   ${MCQS.map((m,k)=>`<div class="mcq" data-k="${k}"><p><b>${k+1}.</b> ${esc(m[0])}</p><div class="opts">${S.mcqOrder[k].map(o=>`<button class="mopt" data-o="${o}">${m[1][o]}</button>`).join('')}</div></div>`).join('')}
+   </section>${navBar(S.post.mcq)}`;
+  const doneQ=new Set(S.post.mcq?MCQS.map((_,k)=>k):[]);
+  if(S.post.mcq)$$('.mopt').forEach(b=>{if(+b.dataset.o===MCQS[+b.closest('.mcq').dataset.k][2])b.classList.add('right')});
+  $$('.mopt').forEach(b=>b.onclick=()=>{const k=+b.closest('.mcq').dataset.k;if(doneQ.has(k)||b.disabled)return;
+    if(+b.dataset.o===MCQS[k][2]){b.classList.add('right','pop');doneQ.add(k);SND.tingting();if(doneQ.size===MCQS.length){S.post.mcq=true;SND.win();$('#nx').disabled=false}}
+    else{b.classList.add('wrong','shake');b.disabled=true;S.wrong.mcq++;SND.ohno()}});
+  bindNav();
+};
+
+/* ---- Post: word order ---- */
+R.order=()=>{
+  main.innerHTML=`<section class="card"><div class="count">Post-reading · Language practice 3</div><p class="instr">Put the cards in the correct order to make a sentence. Click a card to move it.</p>
+   ${ORDERS.map((o,k)=>`<div class="ord" data-k="${k}"><div class="line"></div><div class="pool">${S.orderPools[k].map(i=>`<button class="chip ${/^[.,]$/.test(o[i])?'p':''}" data-i="${i}">${o[i]}</button>`).join('')}</div>
+     <button class="btn" data-ck="${k}" style="margin-top:8px">Check</button> <span class="okline"></span></div>`).join('')}
+   </section>${navBar(S.post.order)}`;
+  const solved=new Set();
+  if(S.post.order)$$('.ord').forEach(d=>{const k=+d.dataset.k;d.querySelector('.line').innerHTML=ORDERS[k].map(w=>`<span class="chip">${w}</span>`).join('');d.querySelector('.pool').innerHTML='';d.querySelector('.line').classList.add('ok');d.querySelector('[data-ck]').remove();solved.add(k)});
+  $$('.ord').forEach(d=>d.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||solved.has(+d.dataset.k))return;
+    const line=d.querySelector('.line'),pool=d.querySelector('.pool');(c.parentNode===pool?line:pool).appendChild(c);SND.pop()}));
+  $$('[data-ck]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ck,d=b.closest('.ord');const got=[...d.querySelectorAll('.line .chip')].map(c=>ORDERS[k][+c.dataset.i]);
+    if(got.join(' ')===ORDERS[k].join(' ')){solved.add(k);d.querySelector('.line').classList.add('ok');b.remove();d.querySelector('.okline').textContent='Correct!';SND.tingting();
+      if(solved.size===ORDERS.length){S.post.order=true;SND.win();$('#nx').disabled=false}}
+    else{S.wrong.order++;SND.ohno();d.querySelector('.line').classList.add('shake');setTimeout(()=>d.querySelector('.line').classList.remove('shake'),400)}});
+  bindNav();
+};
+
+/* ---- Post: find the error ---- */
+R.error=()=>{
+  main.innerHTML=`<section class="card"><div class="count">Post-reading · Language practice 4</div><p class="instr">Each sentence has one mistake. Click the wrong word, then type the correction.</p>
+   <ol class="lp">${S.errOrder.map((k,n)=>`<li data-k="${k}" style="display:block"><div class="esent"><span class="n">${n+1}</span>${ERRS[k].t.map((w,i)=>`<button class="ew" data-i="${i}">${w}</button>`).join('')}</div>
+     <div class="fix hidden">Correction: <input class="gap" autocomplete="off" spellcheck="false"> <button class="btn" style="padding:6px 18px">Check</button> <span class="okline"></span></div></li>`).join('')}</ol>
+   </section>${navBar(S.post.error)}`;
+  const solved=new Set();
+  const finish=li=>{solved.add(+li.dataset.k);if(solved.size===ERRS.length){S.post.error=true;SND.win();$('#nx').disabled=false}};
+  if(S.post.error)$$('.lp li').forEach(li=>{const k=+li.dataset.k;li.querySelector(`.ew[data-i="${ERRS[k].e}"]`).classList.add('err');const f=li.querySelector('.fix');f.classList.remove('hidden');f.querySelector('input').value=ERRS[k].fix[0];f.querySelector('input').classList.add('ok');f.querySelector('button').remove();solved.add(k)});
+  $$('.lp li').forEach(li=>{const k=+li.dataset.k;
+    li.querySelectorAll('.ew').forEach(b=>b.onclick=()=>{if(li.querySelector('.ew.err'))return;
+      if(+b.dataset.i===ERRS[k].e){b.classList.add('err');li.querySelector('.fix').classList.remove('hidden');li.querySelector('.fix input').focus();SND.ting()}
+      else{b.classList.add('no','shake');S.wrong.error++;SND.ohno();setTimeout(()=>b.classList.remove('no','shake'),450)}});
+    const fb=li.querySelector('.fix button');if(fb)fb.onclick=()=>{const inp=li.querySelector('.fix input');
+      if(ERRS[k].fix.includes(norm(inp.value))){inp.classList.add('ok');inp.readOnly=true;fb.remove();li.querySelector('.fix .okline').textContent='Correct!';SND.tingting();finish(li)}
+      else{inp.classList.add('no','shake');S.wrong.error++;SND.ohno();setTimeout(()=>inp.classList.remove('shake'),400)}};
+  });
+  bindNav();
+};
+
+/* ---- Submit ---- */
+function timeSpent(){return fmt(Math.round((Date.now()-S.started)/1000))}
+function postSummary(){const w=S.wrong;return `Từ mới sai ${w.words} | Trọng âm sai ${w.stress} | Match1 sai ${w.match1} | Match2 sai ${w.match2} | Speaking rút ${S.post.spoken} lần | Gap sai ${w.gap} | MCQ sai ${w.mcq} | Word order sai ${w.order} | Find error sai ${w.error}`}
+function buildSnapshot(){
+  const pass=S.reading.querySelector('#passage').cloneNode(true);
+  pass.querySelectorAll('.pfig,.ev-tag').forEach(n=>n.remove());pass.querySelectorAll('.ev-on').forEach(n=>n.classList.remove('ev-on'));
+  const row=n=>{const r=S.res[n];const k=Array.isArray(KEY[n])?KEY[n][0]:KEY[n];
+    return `<div class="q ${r.ok?'ok':'no'}"><b>${n}</b> ${esc(n<=6?NOTE_PROMPT[n]:TFNG[n])}<div class="a">Bài làm: <span>${esc(r.a||'(trống)')}</span> <i>${r.ok?'Đúng':'Sai'}</i>${r.ok?'':` <small>Đáp án: ${esc(k)}</small>`}</div></div>`};
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(S.name)} – ${esc(TEST_ID)}</title><style>
+  body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#F7F8FA;color:#2B2D42}
+  .hd{background:#fff;padding:14px 24px;border-bottom:1px solid #E5E7EB;display:flex;gap:28px;flex-wrap:wrap;font-size:17px}.hd b{color:#1899D6}
+  .sp{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;height:calc(100vh - 110px)}.pn{display:none}
+  .pane{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:18px 24px;overflow:auto}
+  p{line-height:1.6;font-size:17px}mark.hl{background:#FFE36E}.ev{background:#FFF1D6;border-bottom:2px solid #FF9600}
+  .q{border-bottom:1px solid #EEE;padding:10px 4px;font-size:17px}.q .a{margin-top:4px}.q.ok i{color:#46A302;font-weight:700}.q.no i{color:#D92D20;font-weight:700}
+  .q .a span{font-weight:700;background:#F1F2F4;padding:1px 8px;border-radius:6px}small{color:#6B7280}.post{padding:0 24px 16px;font-size:15px;color:#6B7280}
+  </style></head><body><div class="hd"><span>Học sinh: <b>${esc(S.name)}</b></span><span>Lớp: <b>${esc(S.cls)}</b></span><span>Lần làm: <b>${S.attempt}</b></span><span>Điểm: <b>${S.score}/13</b></span><span>Thời gian: <b>${timeSpent()}</b></span><span>Thoát full screen: <b>${S.fsExits}</b></span><span>Chuyển tab: <b>${S.tabSwitches}</b></span></div>
+  <div class="sp"><div class="pane"><h2 style="text-align:center">Dolls through the ages</h2>${pass.innerHTML}</div><div class="pane"><h3>Questions 1–13</h3>${Array.from({length:13},(_,i)=>row(i+1)).join('')}</div></div>
+  <div class="post">Post-reading: ${esc(postSummary())}</div></body></html>`;
+}
+async function send(){
+  const payload={testId:TEST_ID,name:S.name,cls:S.cls,attempt:S.attempt,score:S.score,total:13,timeSpent:timeSpent(),fsExits:S.fsExits,tabSwitches:S.tabSwitches,
+    answers:Array.from({length:13},(_,i)=>({q:i+1,a:S.res[i+1].a,ok:S.res[i+1].ok})),post:postSummary(),snapshot:buildSnapshot()};
+  if(API){try{API.LMSSetValue('cmi.core.score.raw',String(S.score));API.LMSSetValue('cmi.core.score.min','0');API.LMSSetValue('cmi.core.score.max','13');API.LMSSetValue('cmi.core.lesson_status','completed');API.LMSCommit('')}catch(e){}}
+  if(!SCRIPT_URL){console.warn('SCRIPT_URL is empty – results not sent.');return true}
+  try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});return true}catch(e){return false}
+}
+R.submit=()=>{
+  const p=S.post,need=[['Word match 1',p.match1],['Word match 2',p.match2],['Language practice 1',p.gap],['Language practice 2',p.mcq],['Language practice 3',p.order],['Language practice 4',p.error]];
+  const ready=S.checked&&need.every(x=>x[1]);
+  main.innerHTML=`<section class="card center"><div class="count">Submit</div><h2>Send your work to Thầy Độ</h2>
+   <p class="instr">Reading score: <b>${S.score} / 13</b></p>
+   <table class="res-table" style="max-width:520px;margin:0 auto 20px">${need.map(([n,ok])=>`<tr><td style="text-align:left">${n}</td><td>${ok?IC.ok.replace('<svg','<svg width="24" height="24"'):IC.no.replace('<svg','<svg width="24" height="24"')}</td></tr>`).join('')}</table>
+   ${ready?'':'<p class="note">Finish all the activities above before you submit.</p>'}
+   <button class="btn green" id="sb" ${ready?'':'disabled'}>Submit to Thầy Độ</button> <span class="note" id="sm"></span></section>${navBar(false,'Next')}`;
+  $('#nx').style.visibility='hidden';
+  $('#sb').onclick=async()=>{$('#sb').disabled=true;$('#sm').textContent='Sending…';const ok=await send();
+    if(ok){S.sent=true;S.working=false;SND.win();exitFS();next()}else{$('#sm').textContent='Could not send. Check your internet and try again.';$('#sb').disabled=false}};
+  bindNav();
+};
+R.done=()=>{
+  main.innerHTML=`<section class="card center"><div style="width:180px;margin:0 auto">${ICON.unrivalled()}</div>
+   <h2>Your work has been sent!</h2><p class="instr">Reading score: <b>${S.score} / 13</b> · Time: ${timeSpent()} · Attempt ${S.attempt}</p>
+   <div class="row"><button class="btn ghost" id="rv">Review my reading</button><button class="btn" id="again">Do it again</button></div></section>`;
+  $('#rv').onclick=()=>{S.working=false;go(4);const n=S.reading.querySelector('#topost');n.textContent='Back';n.onclick=()=>go(STEPS.length-1)};
+  $('#again').onclick=()=>{const p=S;S=newState(p);S.g2=VOCAB.map((_,i)=>i).filter(i=>!S.g1.includes(i));
+    try{const k='dolls_att_'+norm(S.name)+'_'+norm(S.cls);localStorage.setItem(k,S.attempt)}catch(e){}
+    S.started=Date.now();S.working=true;enterFS();go(1)};
+};
+
+go(0);
+</script>
+</body>
+</html>
