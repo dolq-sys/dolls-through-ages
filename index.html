@@ -136,12 +136,12 @@ mark.hl{background:#FFE36E;color:inherit;border-radius:3px;padding:0 1px}
 .note{font-size:17px;color:var(--mut)}
 
 /* match */
-.mwrap{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;width:100%;max-height:calc(100vh - 290px);min-height:420px}
-.mwrap>svg{position:absolute;inset:0;width:100%;height:100%}
-.mgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;padding:8px}
+.mwrap{position:relative;border-radius:22px;overflow:hidden;width:100%;--th:clamp(70px,calc((100vh - 330px) / 4),130px)}
+.mwrap>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.mgrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,var(--th));gap:8px;padding:8px}
 .tile{border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #D9DCE1;font-size:20px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:6px;transition:opacity .45s,transform .45s}
 .tile{min-height:0;min-width:0;overflow:hidden}
-.tile svg{height:100%;max-height:100%;width:auto;max-width:100%;display:block}
+.tile svg{height:calc(var(--th) - 14px)!important;width:calc(var(--th) - 14px)!important;flex:none;display:block}
 .tile.sel{background:#E8F7FF;box-shadow:0 0 0 3px var(--b)}
 .tile.gone{opacity:0;transform:scale(.6);pointer-events:none}
 .tile.bad{background:#FFECEC}
